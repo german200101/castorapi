@@ -1,0 +1,129 @@
+-- Base de datos: app_trabajo
+CREATE DATABASE apicastor;
+USE apicastor;
+
+-- Tabla: ciudades
+CREATE TABLE ciudades (
+    id_ciudad INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL
+);
+
+-- Tabla: categorias_trabajo
+CREATE TABLE categorias_trabajo (
+    id_categoria INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL
+);
+
+-- Tabla: usuarios
+CREATE TABLE usuarios (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    tipo ENUM('usuario', 'empresa') NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100),
+    correo VARCHAR(150) UNIQUE NOT NULL,
+    telefono VARCHAR(20),
+    contrasena VARCHAR(255) NOT NULL,
+    ciudad_id INT,
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ciudad_id) REFERENCES ciudades(id_ciudad)
+);
+
+-- Tabla: trabajos
+CREATE TABLE trabajos (
+    id_trabajo INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    titulo VARCHAR(150) NOT NULL,
+    descripcion TEXT,
+    id_categoria INT,
+    ubicacion VARCHAR(150),
+    tipo ENUM('normal', 'emergencia') DEFAULT 'normal',
+    fecha_publicacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario),
+    FOREIGN KEY (id_categoria) REFERENCES categorias_trabajo(id_categoria)
+);
+
+-- Tabla: imagenes_trabajo
+CREATE TABLE imagenes_trabajo (
+    id_imagen INT AUTO_INCREMENT PRIMARY KEY,
+    id_trabajo INT NOT NULL,
+    ruta_imagen VARCHAR(255) NOT NULL,
+    FOREIGN KEY (id_trabajo) REFERENCES trabajos(id_trabajo) ON DELETE CASCADE
+);
+
+-- Tabla: postulaciones
+CREATE TABLE postulaciones (
+    id_postulacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_trabajo INT NOT NULL,
+    id_usuario INT NOT NULL,
+    fecha_postulacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_trabajo) REFERENCES trabajos(id_trabajo),
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+);
+
+-- Tabla: chat
+CREATE TABLE chat (
+    id_chat INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario_emisor INT NOT NULL,
+    id_usuario_receptor INT NOT NULL,
+    mensaje TEXT NOT NULL,
+    fecha_envio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    leido BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (id_usuario_emisor) REFERENCES usuarios(id_usuario),
+    FOREIGN KEY (id_usuario_receptor) REFERENCES usuarios(id_usuario)
+);
+
+-- Tabla: notificaciones
+CREATE TABLE notificaciones (
+    id_notificacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    titulo VARCHAR(150),
+    mensaje TEXT,
+    estado ENUM('activa', 'vista') DEFAULT 'activa',
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+);
+
+-- Inserción de datos iniciales
+INSERT INTO ciudades (nombre) VALUES 
+('San Salvador'),
+('Ciudad de México'),
+('Guatemala'),
+('Tegucigalpa'),
+('San José');
+
+INSERT INTO categorias_trabajo (nombre) VALUES 
+('Construcción'), 
+('Diseño Gráfico'), 
+('Programación'), 
+('Ventas'), 
+('Limpieza');
+
+-- Usuarios de ejemplo
+INSERT INTO usuarios (tipo, nombre, apellido, correo, telefono, contrasena, ciudad_id)
+VALUES
+('usuario', 'Carlos', 'Ramírez', 'carlos@mail.com', '7777-1234', '1234', 1),
+('empresa', 'TechSolutions', NULL, 'empresa@tech.com', '2222-1111', 'abcd', 2);
+
+-- Publicaciones de trabajo
+INSERT INTO trabajos (id_usuario, titulo, descripcion, id_categoria, ubicacion, tipo)
+VALUES
+(2, 'Desarrollador Web', 'Buscamos programador con experiencia en PHP y MySQL', 3, 'San Salvador', 'normal'),
+(2, 'Limpieza de Oficina', 'Trabajo de medio tiempo para limpieza general', 5, 'Ciudad de México', 'emergencia');
+
+-- Imágenes de trabajos
+INSERT INTO imagenes_trabajo (id_trabajo, ruta_imagen)
+VALUES
+(1, '/imagenes/trabajos/1/img1.jpg'),
+(2, '/imagenes/trabajos/2/img1.jpg');
+
+-- Postulaciones
+INSERT INTO postulaciones (id_trabajo, id_usuario)
+VALUES (1, 1);
+
+-- Chat
+INSERT INTO chat (id_usuario_emisor, id_usuario_receptor, mensaje)
+VALUES (1, 2, 'Hola, estoy interesado en el trabajo de desarrollador.');
+
+-- Notificaciones
+INSERT INTO notificaciones (id_usuario, titulo, mensaje, estado)
+VALUES (1, 'Postulación enviada', 'Tu postulación al trabajo "Desarrollador Web" ha sido enviada.', 'activa');
